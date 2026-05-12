@@ -2,19 +2,20 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, Play } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-function NavLink({ href, children }: { href: string; children: ReactNode }) {
+function NavLink({ href, children, icon: Icon }: { href: string; children: ReactNode; icon?: React.ComponentType<{ className?: string }> }) {
   const pathname = usePathname();
   const isActive = pathname === href || (href !== '/' && pathname.startsWith(href));
   return (
     <Link
       href={href}
-      className={`px-3 py-1.5 rounded-md text-[13px] transition-colors ${
+      className={`px-3 py-1.5 rounded-md text-[13px] transition-colors flex items-center gap-1.5 ${
         isActive ? 'text-fg-default bg-bg-muted' : 'text-fg-secondary hover:text-fg-default hover:bg-bg-subtle'
       }`}
     >
+      {Icon && <Icon className="size-3.5" />}
       {children}
     </Link>
   );
@@ -22,6 +23,7 @@ function NavLink({ href, children }: { href: string; children: ReactNode }) {
 
 const links = [
   { href: '/gallery', label: '商店' },
+  { href: '/playground', label: 'Playground', icon: Play },
   { href: '/runs', label: '运行记录' },
   { href: '/pipeline', label: '编排' },
   { href: '/pricing', label: '定价' },
@@ -39,7 +41,7 @@ export function Header() {
         </Link>
         <nav className="flex items-center gap-1">
           {links.map((l) => (
-            <NavLink key={l.href} href={l.href}>
+            <NavLink key={l.href} href={l.href} icon={l.icon}>
               {l.label}
             </NavLink>
           ))}

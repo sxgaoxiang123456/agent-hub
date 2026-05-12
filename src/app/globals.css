@@ -5,32 +5,32 @@
 
 @theme {
   /* Color / Background */
-  --color-bg-base:     hsl(220 15% 10%);
-  --color-bg-subtle:   hsl(220 15% 13%);
-  --color-bg-muted:    hsl(220 15% 17%);
-  --color-bg-elevated: hsl(220 15% 22%);
+  --color-bg-base:     var(--bg-base);
+  --color-bg-subtle:   var(--bg-subtle);
+  --color-bg-muted:    var(--bg-muted);
+  --color-bg-elevated: var(--bg-elevated);
 
   /* Color / Foreground */
-  --color-fg-default:   hsl(220 10% 95%);
-  --color-fg-secondary: hsl(220 10% 70%);
-  --color-fg-muted:     hsl(220 10% 50%);
-  --color-fg-disabled:  hsl(220 10% 35%);
+  --color-fg-default:   var(--fg-default);
+  --color-fg-secondary: var(--fg-secondary);
+  --color-fg-muted:     var(--fg-muted);
+  --color-fg-disabled:  var(--fg-disabled);
 
   /* Color / Primary */
-  --color-primary-default: hsl(220 90% 60%);
-  --color-primary-hover:   hsl(220 90% 65%);
-  --color-primary-active:  hsl(220 90% 55%);
-  --color-primary-fg:      hsl(0 0% 100%);
+  --color-primary-default: var(--primary-default);
+  --color-primary-hover:   var(--primary-hover);
+  --color-primary-active:  var(--primary-active);
+  --color-primary-fg:      var(--primary-fg);
 
-  /* Color / Status（必须带 status- 前缀） */
-  --color-status-success: hsl(160 70% 50%);
-  --color-status-warning: hsl(38 90% 55%);
-  --color-status-error:   hsl(0 70% 60%);
+  /* Color / Status */
+  --color-status-success: var(--status-success);
+  --color-status-warning: var(--status-warning);
+  --color-status-error:   var(--status-error);
 
   /* Color / Border */
-  --color-border-default: hsl(220 15% 22%);
-  --color-border-subtle:  hsl(220 15% 17%);
-  --color-border-strong:  hsl(220 15% 30%);
+  --color-border-default: var(--border-default);
+  --color-border-subtle:  var(--border-subtle);
+  --color-border-strong:  var(--border-strong);
 
   /* Typography */
   --font-sans: var(--font-inter), "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -52,6 +52,26 @@
 
 @layer base {
   :root {
+    /* Light mode */
+    --bg-base:     hsl(220 15% 98%);
+    --bg-subtle:   hsl(220 15% 95%);
+    --bg-muted:    hsl(220 15% 90%);
+    --bg-elevated: hsl(220 15% 100%);
+    --fg-default:   hsl(220 10% 10%);
+    --fg-secondary: hsl(220 10% 35%);
+    --fg-muted:     hsl(220 10% 55%);
+    --fg-disabled:  hsl(220 10% 70%);
+    --primary-default: hsl(220 90% 55%);
+    --primary-hover:   hsl(220 90% 60%);
+    --primary-active:  hsl(220 90% 50%);
+    --primary-fg:      hsl(0 0% 100%);
+    --status-success: hsl(160 70% 40%);
+    --status-warning: hsl(38 90% 50%);
+    --status-error:   hsl(0 70% 55%);
+    --border-default: hsl(220 15% 85%);
+    --border-subtle:  hsl(220 15% 90%);
+    --border-strong:  hsl(220 15% 75%);
+
     --primary-hover: var(--color-primary-hover);
     --primary-active: var(--color-primary-active);
     --primary-default: var(--color-primary-default);
@@ -61,6 +81,29 @@
     --color-success: var(--color-status-success);
     --color-warning: var(--color-status-warning);
     --color-error: var(--color-status-error);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-base:     hsl(220 15% 10%);
+      --bg-subtle:   hsl(220 15% 13%);
+      --bg-muted:    hsl(220 15% 17%);
+      --bg-elevated: hsl(220 15% 22%);
+      --fg-default:   hsl(220 10% 95%);
+      --fg-secondary: hsl(220 10% 70%);
+      --fg-muted:     hsl(220 10% 50%);
+      --fg-disabled:  hsl(220 10% 35%);
+      --primary-default: hsl(220 90% 60%);
+      --primary-hover:   hsl(220 90% 65%);
+      --primary-active:  hsl(220 90% 55%);
+      --primary-fg:      hsl(0 0% 100%);
+      --status-success: hsl(160 70% 50%);
+      --status-warning: hsl(38 90% 55%);
+      --status-error:   hsl(0 70% 60%);
+      --border-default: hsl(220 15% 22%);
+      --border-subtle:  hsl(220 15% 17%);
+      --border-strong:  hsl(220 15% 30%);
+    }
   }
 
   * {
@@ -85,4 +128,17 @@
   a:hover { text-decoration-color: currentColor; }
 
   nav a, nav a:hover { text-decoration: none; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Skeleton pulse animation
+   ═══════════════════════════════════════════════════════════ */
+
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.animate-skeleton-pulse {
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
 }
