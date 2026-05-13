@@ -24,7 +24,7 @@ export function RunsPageClient({
   const [selectedRunId, setSelectedRunId] = useState<string | null>(
     initialItems[0]?.id ?? null
   );
-  const [filters, setFilters] = useState<FilterState>({ status: "", modelId: "" });
+  const [filters, setFilters] = useState<FilterState>({ status: "", modelId: "", startTime: "", endTime: "" });
   const [filterLoading, setFilterLoading] = useState(false);
 
   // 筛选变化时重新加载列表
@@ -38,6 +38,16 @@ export function RunsPageClient({
         const params = new URLSearchParams({ limit: "20" });
         if (newFilters.status) params.set("status", newFilters.status);
         if (newFilters.modelId) params.set("modelId", newFilters.modelId);
+        if (newFilters.startTime) {
+          const startDate = new Date(newFilters.startTime);
+          startDate.setHours(0, 0, 0, 0);
+          params.set("startTime", String(startDate.getTime()));
+        }
+        if (newFilters.endTime) {
+          const endDate = new Date(newFilters.endTime);
+          endDate.setHours(23, 59, 59, 999);
+          params.set("endTime", String(endDate.getTime()));
+        }
 
         const res = await fetch(`/api/runs?${params.toString()}`);
         const data = await res.json();
@@ -84,7 +94,7 @@ export function RunsPageClient({
         <div className="rounded-md border border-border bg-bg-subtle">
           <EmptyState
             variant={
-              filters.status || filters.modelId
+              filters.status || filters.modelId || filters.startTime || filters.endTime
                 ? "no-filter-results"
                 : "no-runs"
             }
@@ -107,10 +117,16 @@ export function RunsPageClient({
                 onSelectRun={setSelectedRunId}
                 selectedRunId={selectedRunId}
                 filters={
-                  filters.status || filters.modelId
+                  filters.status || filters.modelId || filters.startTime || filters.endTime
                     ? {
                         status: filters.status || undefined,
                         modelId: filters.modelId || undefined,
+                        startTime: filters.startTime
+                          ? new Date(filters.startTime).setHours(0, 0, 0, 0)
+                          : undefined,
+                        endTime: filters.endTime
+                          ? new Date(filters.endTime).setHours(23, 59, 59, 999)
+                          : undefined,
                       }
                     : undefined
                 }

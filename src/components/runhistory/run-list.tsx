@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { CheckCircle2, XCircle, Loader2 } from "lucide-react";
-import type { RunListItem, RunListResponse } from "@/shared/schemas/runhistory";
+import { Loader2 } from "lucide-react";
+import { RunListItem } from "./run-list-item";
+import type { RunListItem as RunListItemType, RunListResponse } from "@/shared/schemas/runhistory";
 
 interface RunListProps {
-  initialItems: RunListItem[];
+  initialItems: RunListItemType[];
   initialHasMore: boolean;
   initialNextCursor: string | null;
   onSelectRun: (runId: string) => void;
@@ -21,7 +22,7 @@ export function RunList({
   selectedRunId,
   filters,
 }: RunListProps) {
-  const [items, setItems] = useState<RunListItem[]>(initialItems);
+  const [items, setItems] = useState<RunListItemType[]>(initialItems);
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [nextCursor, setNextCursor] = useState<string | null>(initialNextCursor);
   const [loading, setLoading] = useState(false);
@@ -63,43 +64,13 @@ export function RunList({
           <li key={run.id}>
             <button
               onClick={() => onSelectRun(run.id)}
-              className={`w-full text-left p-4 border-b border-border-subtle transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40 ${
+              className={`w-full text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40 ${
                 selectedRunId === run.id
-                  ? "bg-bg-muted"
+                  ? ""
                   : "hover:bg-bg-muted/50"
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[13px] font-medium truncate flex-1">
-                  {run.promptSummary || "(empty prompt)"}
-                </span>
-                {run.status === "success" ? (
-                  <CheckCircle2 className="size-4 shrink-0 text-status-success" />
-                ) : (
-                  <XCircle className="size-4 shrink-0 text-status-error" />
-                )}
-              </div>
-              <div className="text-[12px] text-fg-muted mt-1.5 flex items-center justify-between">
-                <span className="truncate">
-                  {run.modelId}
-                </span>
-                <span className="font-mono tabular-nums">
-                  {run.totalDurationMs}ms
-                </span>
-              </div>
-              <div className="text-[11px] text-fg-muted/70 mt-0.5 flex items-center gap-2">
-                <span>
-                  {new Date(run.createdAt).toLocaleString("zh-CN", {
-                    month: "short",
-                    day: "numeric",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </span>
-                {run.totalTokens != null && (
-                  <span className="font-mono">{run.totalTokens} tokens</span>
-                )}
-              </div>
+              <RunListItem run={run} isSelected={selectedRunId === run.id} />
             </button>
           </li>
         ))}

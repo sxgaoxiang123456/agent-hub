@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { X, Filter } from "lucide-react";
+import { X, Filter, Calendar } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -13,38 +13,70 @@ import {
 export interface FilterState {
   status: string;
   modelId: string;
+  startTime: string;
+  endTime: string;
 }
 
 interface FilterBarProps {
   onFilterChange: (filters: FilterState) => void;
 }
 
+function formatDateForInput(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
 export function FilterBar({ onFilterChange }: FilterBarProps) {
   const [status, setStatus] = useState<string>("all");
   const [modelId, setModelId] = useState<string>("all");
+  const [startTime, setStartTime] = useState<string>("");
+  const [endTime, setEndTime] = useState<string>("");
 
-  const hasFilters = status !== "all" || modelId !== "all";
+  const hasFilters =
+    status !== "all" || modelId !== "all" || startTime !== "" || endTime !== "";
+
+  const emitChange = (
+    s: string,
+    m: string,
+    start: string,
+    end: string
+  ) => {
+    onFilterChange({
+      status: s === "all" ? "" : s,
+      modelId: m === "all" ? "" : m,
+      startTime: start,
+      endTime: end,
+    });
+  };
 
   const handleStatusChange = (value: string) => {
     setStatus(value);
-    onFilterChange({
-      status: value === "all" ? "" : value,
-      modelId: modelId === "all" ? "" : modelId,
-    });
+    emitChange(value, modelId, startTime, endTime);
   };
 
   const handleModelChange = (value: string) => {
     setModelId(value);
-    onFilterChange({
-      status: status === "all" ? "" : status,
-      modelId: value === "all" ? "" : value,
-    });
+    emitChange(status, value, startTime, endTime);
+  };
+
+  const handleStartChange = (value: string) => {
+    setStartTime(value);
+    emitChange(status, modelId, value, endTime);
+  };
+
+  const handleEndChange = (value: string) => {
+    setEndTime(value);
+    emitChange(status, modelId, startTime, value);
   };
 
   const clearFilters = () => {
     setStatus("all");
     setModelId("all");
-    onFilterChange({ status: "", modelId: "" });
+    setStartTime("");
+    setEndTime("");
+    onFilterChange({ status: "", modelId: "", startTime: "", endTime: "" });
   };
 
   return (
@@ -82,6 +114,27 @@ export function FilterBar({ onFilterChange }: FilterBarProps) {
           <SelectItem value="deepseek-v3.2">DeepSeek-v3.2</SelectItem>
         </SelectContent>
       </Select>
+
+      <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
+          <Calendar className="size-3 text-fg-muted" />
+          <input
+            type="date"
+            value={startTime}
+            onChange={(e) => handleStartChange(e.target.value)}
+            className="h-8 px-2 text-[13px] bg-bg-base border border-border-subtle rounded-md text-fg-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            aria-label="开始日期"
+          />
+        </div>
+        <span className="text-[12px] text-fg-muted">至</span>
+        <input
+          type="date"
+          value={endTime}
+          onChange={(e) => handleEndChange(e.target.value)}
+          className="h-8 px-2 text-[13px] bg-bg-base border border-border-subtle rounded-md text-fg-default focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+          aria-label="结束日期"
+        />
+      </div>
 
       {hasFilters && (
         <button
