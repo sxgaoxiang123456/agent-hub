@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Zap, Gauge, GitBranch, ArrowRight } from 'lucide-react';
 import { AgentCard } from '@/components/AgentCard';
+import { ParticleBackground } from '@/components/particle-background';
 import { featuredAgents } from '@/lib/mock-data';
 
 const valueProps = [
@@ -22,33 +23,36 @@ export default function Home() {
   return (
     <>
         {/* [Prep-02] 修复 #1: Hero 高度 ≤ 60vh，padding 从 py-20/24 改为 py-14/16 */}
-        <section className="mx-auto max-w-[1280px] px-6 py-14 md:py-16 text-center" style={{ maxHeight: '60vh' }}>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border bg-bg-subtle text-[12px] text-fg-secondary mb-6">
-            <span className="size-1.5 rounded-full bg-[var(--color-success)]" />
-            v1.0 已上线 · 支持 Claude 4.7 与 GPT-5
+        <section className="relative overflow-hidden mx-auto max-w-[1280px] px-6 py-14 md:py-16 text-center" style={{ maxHeight: '60vh' }}>
+          <ParticleBackground />
+          <div className="relative z-10">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border bg-bg-subtle text-[12px] text-fg-secondary mb-6">
+              <span className="size-1.5 rounded-full bg-[var(--color-success)]" />
+              v1.0 已上线 · 支持 Claude 4.7 与 GPT-5
+            </div>
+            {/* [Prep-02] 修复 #1: Hero 标题保持 36px，副标题 16px */}
+            <h1 className="text-[30px] md:text-[36px] font-semibold tracking-tight max-w-3xl mx-auto leading-[1.2]">
+              发现、试用、订阅你需要的 AI Agent
+            </h1>
+            <p className="mt-4 text-fg-secondary max-w-xl mx-auto">
+              AgentHub 是面向开发者和团队的 Agent 商店与 Playground 平台，从灵感到上线只需一杯咖啡的时间。
+            </p>
+            <div className="mt-8 flex items-center justify-center gap-3">
+              <Link
+                href="/gallery"
+                className="h-9 px-4 rounded-md bg-primary text-primary-foreground text-[13px] hover:bg-[var(--primary-hover)] active:bg-[var(--primary-active)] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base inline-flex items-center gap-1.5"
+              >
+                浏览 Agent 商店 <ArrowRight className="size-4" />
+              </Link>
+              <Link
+                href="/agents/agent-1"
+                className="h-9 px-4 rounded-md border border-border bg-bg-subtle text-[13px] hover:border-[var(--border-strong)] hover:bg-bg-muted active:bg-bg-elevated focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base inline-flex items-center"
+              >
+                打开 Playground
+              </Link>
+            </div>
+            <div className="mt-3 text-[12px] text-fg-muted">在线演示，无需注册</div>
           </div>
-          {/* [Prep-02] 修复 #1: Hero 标题保持 36px，副标题 16px */}
-          <h1 className="text-[30px] md:text-[36px] font-semibold tracking-tight max-w-3xl mx-auto leading-[1.2]">
-            发现、试用、订阅你需要的 AI Agent
-          </h1>
-          <p className="mt-4 text-fg-secondary max-w-xl mx-auto">
-            AgentHub 是面向开发者和团队的 Agent 商店与 Playground 平台，从灵感到上线只需一杯咖啡的时间。
-          </p>
-          <div className="mt-8 flex items-center justify-center gap-3">
-            <Link
-              href="/gallery"
-              className="h-9 px-4 rounded-md bg-primary text-primary-foreground text-[13px] hover:bg-[var(--primary-hover)] active:bg-[var(--primary-active)] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base inline-flex items-center gap-1.5"
-            >
-              浏览 Agent 商店 <ArrowRight className="size-4" />
-            </Link>
-            <Link
-              href="/agents/agent-1"
-              className="h-9 px-4 rounded-md border border-border bg-bg-subtle text-[13px] hover:border-[var(--border-strong)] hover:bg-bg-muted active:bg-bg-elevated focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base inline-flex items-center"
-            >
-              打开 Playground
-            </Link>
-          </div>
-          <div className="mt-3 text-[12px] text-fg-muted">在线演示，无需注册</div>
         </section>
 
         <section className="mx-auto max-w-[1280px] px-6 py-12">
