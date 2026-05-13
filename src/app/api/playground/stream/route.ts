@@ -2,10 +2,13 @@ import { createOpenAI } from "@ai-sdk/openai";
 import { createAnthropic } from "@ai-sdk/anthropic";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { streamObject } from "ai";
+import { after } from "next/server";
 import {
   playgroundRequestSchema,
   agentRunRecordSchema,
 } from "@/shared/schemas/playground";
+import { writeRunAndSpans } from "@/lib/runhistory/write-run";
+import type { SpanFlat } from "@/shared/schemas/runhistory";
 
 // ═══════════════════════════════════════════════════════════
 // [可改] Runtime & Duration
@@ -90,14 +93,14 @@ const MODEL_REGISTRY: Record<string, ModelConfig> = {
     modelId: "claude-sonnet-4-7",
   },
   "deepseek-v3.2": {
-    // DeepSeek 不支持 structured outputs (json_schema)，仅支持 json_object。
-    // 通过 languageModel 设置 supportsStructuredOutputs=false，
-    // SDK 会自动兜底为 { type: "json_object" }。
+    // DeepSeek v4-pro 是 reasoning 模型，streamObject 时 content 为空
+    // (所有输出放到 reasoning_content)。改用 deepseek-chat 非 reasoning
+    // 模型，structured outputs 走 json_object 兜底。
     getModel: () =>
-      deepseek.languageModel("deepseek-v4-pro", {
+      deepseek.languageModel("deepseek-chat", {
         supportsStructuredOutputs: false,
       }),
-    modelId: "deepseek-v4-pro",
+    modelId: "deepseek-chat",
   },
 };
 
@@ -159,7 +162,17 @@ function errorResponse(
 // POST /api/playground/stream
 // ═══════════════════════════════════════════════════════════
 
+function makeId(prefix: string): string {
+  return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+}
+
 export async function POST(req: Request): Promise<Response> {
+  // 0. 初始化 Trace 采集
+  const runId = makeId("run");
+  const spanId = makeId("span");
+  const runStartTime = Date.now();
+  const spanStartTime = runStartTime;
+
   // 1. Rate limit 检查
   const rateLimit = await checkRateLimit(req);
   if (!rateLimit.allowed) {
@@ -195,6 +208,8 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   const { modelId, prompt } = parsed.data;
+  const promptSummary =
+    prompt.trim().slice(0, 80) + (prompt.length > 80 ? "…" : "");
 
   // 3. Model routing
   const config = MODEL_REGISTRY[modelId];
@@ -217,7 +232,7 @@ export async function POST(req: Request): Promise<Response> {
       system: SYSTEM_PROMPT,
       prompt,
       temperature: 0.7,
-      // ═══ onFinish: thinking 归一化 + modelId 回写 ═══
+      // ═══ onFinish: thinking 归一化 + modelId 回写 + Trace 写入 ═══
       onFinish: (event) => {
         const record = event.object;
         if (!record) return;
@@ -232,8 +247,54 @@ export async function POST(req: Request): Promise<Response> {
             step.content = String(step.content ?? "");
           }
         }
+
+        const runEndTime = Date.now();
+        const durationMs = runEndTime - runStartTime;
+
+        // 构建根 Span
+        const rootSpan: SpanFlat = {
+          id: spanId,
+          runId,
+          parentId: null,
+          name: `${modelId}-generate`,
+          type: "llm",
+          startTime: spanStartTime,
+          endTime: runEndTime,
+          durationMs,
+          input: JSON.stringify({ prompt }),
+          output: JSON.stringify({
+            answer: record.answer?.slice(0, 500) ?? "",
+            thinkingCount: record.thinking?.length ?? 0,
+            toolCallCount: record.toolCalls?.length ?? 0,
+          }),
+          error: null,
+          metadata: JSON.stringify({ modelId, temperature: 0.7 }),
+          depth: 0,
+        };
+
+        // 异步写入 Trace（不阻塞响应）
+        after(async () => {
+          try {
+            await writeRunAndSpans(
+              {
+                id: runId,
+                status: "success",
+                promptSummary,
+                modelId,
+                totalDurationMs: durationMs,
+                totalTokens: null,
+                inputTokens: null,
+                outputTokens: null,
+                errorMessage: null,
+              },
+              [rootSpan]
+            );
+          } catch (err) {
+            console.error("[playground/stream] 写入 Trace 失败:", err);
+          }
+        });
       },
-      // ═══ onError: 类型化错误 ═══
+      // ═══ onError: 类型化错误 + 错误状态 Trace 写入 ═══
       onError: (error) => {
         console.error("[playground/stream] streamObject error:", error);
 
@@ -248,6 +309,32 @@ export async function POST(req: Request): Promise<Response> {
         } else {
           console.error("→ 流式错误:", errObj?.message ?? error);
         }
+
+        // 错误时写入 Run（标记为 error）
+        after(async () => {
+          try {
+            await writeRunAndSpans(
+              {
+                id: runId,
+                status: "error",
+                promptSummary,
+                modelId,
+                totalDurationMs: Date.now() - runStartTime,
+                totalTokens: null,
+                inputTokens: null,
+                outputTokens: null,
+                errorMessage:
+                  error instanceof Error ? error.message : String(error),
+              },
+              []
+            );
+          } catch (err) {
+            console.error(
+              "[playground/stream] 错误时写入 Trace 失败:",
+              err
+            );
+          }
+        });
       },
     });
 
@@ -255,6 +342,29 @@ export async function POST(req: Request): Promise<Response> {
   } catch (err) {
     // 流建立前的同步错误（如 provider 初始化失败）
     console.error("[playground/stream] 流建立失败:", err);
+
+    // 同步错误也写入 Run
+    after(async () => {
+      try {
+        await writeRunAndSpans(
+          {
+            id: runId,
+            status: "error",
+            promptSummary,
+            modelId,
+            totalDurationMs: Date.now() - runStartTime,
+            totalTokens: null,
+            inputTokens: null,
+            outputTokens: null,
+            errorMessage: err instanceof Error ? err.message : String(err),
+          },
+          []
+        );
+      } catch (e) {
+        console.error("[playground/stream] 同步错误写入 Trace 失败:", e);
+      }
+    });
+
     return errorResponse(
       {
         error: "internal_error",
