@@ -8,6 +8,14 @@ export const metadata = {
 };
 
 export default async function RunsPage() {
+  if (!db) {
+    return (
+      <div className="mx-auto max-w-[1280px] px-6 py-8">
+        <p className="text-fg-muted">数据库未初始化，请检查 TURSO_DATABASE_URL 配置</p>
+      </div>
+    );
+  }
+
   const initialRuns = await db
     .select()
     .from(runs)

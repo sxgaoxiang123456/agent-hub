@@ -8,8 +8,13 @@ import { ModelSelector } from "@/components/playground/model-selector";
 import { PromptInput } from "@/components/playground/prompt-input";
 import { ResponseArea } from "@/components/playground/response-area";
 
+function getDefaultModel(): string {
+  if (typeof window === "undefined") return "claude-4.7";
+  return localStorage.getItem("agenthub:default-model") || "claude-4.7";
+}
+
 export default function PlaygroundPage() {
-  const [modelId, setModelId] = useState("claude-4.7");
+  const [modelId, setModelId] = useState(getDefaultModel);
   const [prompt, setPrompt] = useState("");
   const [shouldHide, setShouldHide] = useState(false);
   const isUserAbortRef = useRef(false);
