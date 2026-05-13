@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local development
+/.npmrc
+/.playwright-mcp/
+/e2e-screenshots/
+/local.db

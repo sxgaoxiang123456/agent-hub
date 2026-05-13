@@ -50,6 +50,7 @@
     "embla-carousel-react": "^8.6.0",
     "gpt-tokenizer": "^3.4.0",
     "input-otp": "^1.4.2",
+    "js-tiktoken": "^1.0.21",
     "lucide-react": "0.487.0",
     "marked": "^18.0.3",
     "next": "16.2.6",

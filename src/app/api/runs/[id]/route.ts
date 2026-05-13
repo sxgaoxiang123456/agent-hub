@@ -11,6 +11,10 @@ export async function GET(
 ) {
   const { id } = await params;
 
+  if (!db) {
+    return NextResponse.json({ error: "数据库未初始化" }, { status: 503 });
+  }
+
   // 1. 查 Run
   const runRows = await db.select().from(runs).where(eq(runs.id, id)).limit(1);
   if (runRows.length === 0) {

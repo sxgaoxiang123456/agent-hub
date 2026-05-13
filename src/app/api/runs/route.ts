@@ -6,6 +6,10 @@ import { decodeCursor } from "@/lib/runhistory/cursor-pagination";
 import { runListResponseSchema } from "@/shared/schemas/runhistory";
 
 export async function GET(req: Request) {
+  if (!db) {
+    return NextResponse.json({ error: "数据库未初始化" }, { status: 503 });
+  }
+
   const { searchParams } = new URL(req.url);
 
   // 分页参数
