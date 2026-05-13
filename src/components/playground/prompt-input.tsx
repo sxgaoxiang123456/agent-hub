@@ -51,11 +51,11 @@ const costFormatter = new Intl.NumberFormat("en-US", {
 function levelColorClass(level: "low" | "medium" | "high"): string {
   switch (level) {
     case "low":
-      return "text-emerald-600";
+      return "text-status-success";
     case "medium":
-      return "text-amber-600";
+      return "text-status-warning";
     case "high":
-      return "text-red-600";
+      return "text-status-error";
   }
 }
 
@@ -183,7 +183,7 @@ export function PromptInput({
               {estimate.display}
             </span>
             {overThreshold && (
-              <span className="flex items-center gap-1 text-red-600 font-medium">
+              <span className="flex items-center gap-1 text-status-error font-medium">
                 <AlertTriangle className="size-3" />
                 这次调用估计会花 {costFormatter.format(estimate.totalCost)}，
                 超过你设的 {costFormatter.format(threshold)} 阈值，确定要发吗？

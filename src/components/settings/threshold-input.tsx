@@ -103,13 +103,13 @@ export function ThresholdInput() {
           </div
           >
           {saved && (
-            <span className="text-xs text-emerald-600 font-medium"
+            <span className="text-xs text-status-success font-medium"
             >已保存</span
             >
           )}
         </div>
         {error && (
-          <div className="flex items-center gap-1 text-xs text-red-600">
+          <div className="flex items-center gap-1 text-xs text-status-error">
             <AlertTriangle className="size-3" />
             {error}
           </div>

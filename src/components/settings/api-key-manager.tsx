@@ -97,12 +97,12 @@ function KeyCard({
           >{provider.label}</span
           >
           {configured ? (
-            <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-medium"
+            <span className="text-[11px] px-2 py-0.5 rounded-full bg-status-success/10 text-status-success font-medium"
             >
               已配置
             </span>
           ) : (
-            <span className="text-[11px] px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 font-medium"
+            <span className="text-[11px] px-2 py-0.5 rounded-full bg-bg-muted text-fg-muted font-medium"
             >
               未配置
             </span>
@@ -123,7 +123,7 @@ function KeyCard({
             <Button
               variant="ghost"
               size="icon"
-              className="size-7 text-red-600 hover:text-red-700"
+              className="size-7 text-status-error hover:text-status-error"
               onClick={handleDelete}
             >
               <Trash2 className="size-3.5" />
@@ -161,8 +161,8 @@ function KeyCard({
             <p className={cn(
               "text-xs",
               message.includes("失败") || message.includes("必须以")
-                ? "text-red-600"
-                : "text-emerald-600"
+                ? "text-status-error"
+                : "text-status-success"
             )}
             >
               {message}

@@ -8,9 +8,9 @@ import { cn } from "@/lib/utils";
 // ── 颜色映射到 Tailwind class ──
 
 const LEVEL_COLORS = {
-  success: "text-emerald-600",
-  warning: "text-amber-600",
-  destructive: "text-red-600",
+  success: "text-status-success",
+  warning: "text-status-warning",
+  destructive: "text-status-error",
 };
 
 // ── 组件 ──
@@ -49,7 +49,7 @@ export function TokenEstimate({ modelId, prompt, outputRatio = 2 }: Props) {
         {formatCost(estimate.totalCost)}
       </span>
       {estimate.level === "high" && (
-        <span className="text-red-500">⚠ 超过预警阈值</span>
+        <span className="text-status-error">⚠ 超过预警阈值</span>
       )}
     </div>
   );

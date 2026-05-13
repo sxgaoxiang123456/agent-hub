@@ -18,12 +18,12 @@ const PROVIDER_STYLES: Record<
   Provider,
   { label: string; badge: string }
 > = {
-  openai: { label: "OpenAI", badge: "bg-emerald-100 text-emerald-700" },
+  openai: { label: "OpenAI", badge: "bg-status-success/10 text-status-success" },
   anthropic: {
     label: "Anthropic",
-    badge: "bg-orange-100 text-orange-700",
+    badge: "bg-status-warning/10 text-status-warning",
   },
-  deepseek: { label: "DeepSeek", badge: "bg-blue-100 text-blue-700" },
+  deepseek: { label: "DeepSeek", badge: "bg-primary-default/10 text-primary-default" },
 };
 
 // ── 单条模型选项 ──
